@@ -413,7 +413,7 @@ body.om .board{display:none}body.om .goban{display:grid}
 /* 오목: 마지막 수는 돌 둘레의 노란 고리로 (가운데 그림을 가리지 않게) */
 .g .lm{width:auto;height:auto;inset:-1px;background:none;border:3px solid #ffd21f;box-shadow:0 0 7px 1px rgba(255,210,31,.7);will-change:opacity;animation:lmp 1.4s ease-in-out infinite}
 @keyframes lmp{50%{opacity:.55}}
-.ingame .wrap>h1{display:none}
+.wrap>h1{display:none}   /* 판 위 제목은 언제나 숨김 (메인 화면 카드에 제목이 따로 있어요) */
 .pvturn{display:none;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;width:max-content;max-width:100%;border-radius:999px;padding:6px 18px 6px 8px;font-weight:900;font-size:17px;background:rgba(255,255,255,.1);border:2.5px solid rgba(255,255,255,.18);color:#aab3dd}
 body.pv .pvturn{display:flex}
 .pvturn .ic{width:28px;height:28px;border-radius:50%;position:relative;flex:none;opacity:.75}
