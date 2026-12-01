@@ -413,6 +413,18 @@ body.om .board{display:none}body.om .goban{display:grid}
 /* 오목: 마지막 수는 돌 둘레의 노란 고리로 (가운데 그림을 가리지 않게) */
 .g .lm{width:auto;height:auto;inset:-1px;background:none;border:3px solid #ffd21f;box-shadow:0 0 7px 1px rgba(255,210,31,.7);will-change:opacity;animation:lmp 1.4s ease-in-out infinite}
 @keyframes lmp{50%{opacity:.55}}
+.ingame .wrap>h1{display:none}
+.pvturn{display:none;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;width:max-content;max-width:100%;border-radius:999px;padding:6px 18px 6px 8px;font-weight:900;font-size:17px;background:rgba(255,255,255,.1);border:2.5px solid rgba(255,255,255,.18);color:#aab3dd}
+body.pv .pvturn{display:flex}
+.pvturn .ic{width:28px;height:28px;border-radius:50%;position:relative;flex:none;opacity:.75}
+.pvturn .ic svg{position:absolute;inset:0;width:100%;height:100%}
+.pvturn .ic.b{background:radial-gradient(circle at 34% 26%,#4a4660,#17151f 58%,#050408)}.pvturn .ic.w{background:radial-gradient(circle at 34% 26%,#fff,#eef2f8 58%,#c2cddd)}
+.pvturn.me{background:linear-gradient(#ffe14d,#ffb300);border-color:#fff;color:#5a2a00;box-shadow:0 4px 0 #c98a00,0 0 18px rgba(255,210,31,.55);animation:pvtp 1.6s ease-in-out infinite}
+.pvturn.me .ic{opacity:1}
+.pvturn.go{animation:pvtin .45s cubic-bezier(.2,1.6,.4,1),pvtp 1.6s ease-in-out .45s infinite}
+@keyframes pvtp{50%{box-shadow:0 4px 0 #c98a00,0 0 28px rgba(255,210,31,.85)}}
+@keyframes pvtin{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+body.pv.myturn .boardwrap{box-shadow:0 0 0 3px #ffd21f,0 0 22px 4px rgba(255,210,31,.6),0 8px 0 #0a0e22,0 16px 30px rgba(0,0,0,.45);border-color:#fff6c8}
 .pvplace{display:none;width:72%;margin:12px auto 0;font-size:24px;padding:11px}
 body.om .pvplace{display:block}
 .pvplace:disabled{filter:grayscale(.9);opacity:.45;transform:none;box-shadow:0 5px 0 #c46a00}
@@ -467,6 +479,7 @@ body.om .pvplace{display:block}
     <div class="vs"><span id="modeTxt">VS</span><span class="lv l1" id="lvChip">쉬움</span></div>
     <div class="p r" id="pB"><div class="st s b" id="icoB"></div><div><small id="nameB">바이러스 (상대)</small><b id="cntB">2</b></div></div>
   </div>
+  <div class="pvturn" id="pvTurn"><span class="ic" id="pvTurnIc"></span><b id="pvTurnT"></b></div>
   <div class="timer off" id="timer"><div id="tbar"></div></div>
   <div class="boardwrap">
     <div class="board" id="board"></div>
@@ -1288,7 +1301,7 @@ function tick(now){
   }
   tLast=now;requestAnimationFrame(tick);
 }
-function show(id){for(const k of['main','login','pw','level','how','over','ban','pvLobby','pvRoom','pvOver'])$(k).style.display=k===id?'flex':'none';}
+function show(id){for(const k of['main','login','pw','level','how','over','ban','pvLobby','pvRoom','pvOver'])$(k).style.display=k===id?'flex':'none';document.body.classList.toggle('ingame',!id);}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 $('goLogin').onclick=()=>{$('fErr').textContent='';show('login');setTimeout(()=>$('fId').focus(),50);};
 $('banOk').onclick=()=>{show('main');renderMain();};
@@ -1513,7 +1526,7 @@ function pvEnter(code,role){
 }
 function pvStartTimers(){clearInterval(pvLoop);clearInterval(pvHbT);pvLoop=setInterval(pvTick,250);if(!PV.local)pvHbT=setInterval(pvHeartbeat,PV_HB);}
 /* ---------- 방 (대기실) ---------- */
-function pvShowRoom(){PV.showOver=false;document.body.classList.remove('om');pvRoomDraw();show('pvRoom');}
+function pvShowRoom(){PV.showOver=false;document.body.classList.remove('om','pv','myturn');pvRoomDraw();show('pvRoom');}
 function pvCurNo(){const gm=PV.room&&PV.room.gm;return gm?gm.no:0;}
 function pvRoomDraw(){
   const R=PV.room;if(!R||!R.h)return;
@@ -1557,7 +1570,7 @@ function pvGo(){
 function pvClose(msg){   // 방에서 완전히 나와 로비로
   if(!PV)return;if(PV.es)PV.es.close();clearInterval(pvLoop);clearInterval(pvHbT);const local=PV.local;PV=null;
   try{localStorage.removeItem('voPvLast');}catch(e){}
-  document.body.classList.remove('om');busy=false;timing=false;control={[BLACK]:'ai',[WHITE]:'human'};$('timer').className='timer off';
+  document.body.classList.remove('om','pv','myturn');$('count').style.display='none';busy=false;timing=false;control={[BLACK]:'ai',[WHITE]:'human'};$('timer').className='timer off';
   S=newState();S.over=true;[...$('board').children].forEach(e=>{e._k=undefined;});render();tip('');
   openPvp();if(msg)setTimeout(()=>{$('pvErr').textContent=msg;},60);
 }
@@ -1590,7 +1603,8 @@ function pvOnRoom(){
   if(gm){
     if(!PV.gs&&gm.r)PV.gs={no:gm.no,n:gm.n,done:true,started:false,skip:true};   // 들어오기 전에 끝난 판은 건너뛰어요
     if(!PV.gs||PV.gs.no!==gm.no)pvNewGame(gm);
-    if(!PV.gs.skip){pvCatchUp(gm);if(gm.r&&!PV.gs.done)pvFinish(gm);}
+    if(!PV.gs.skip&&!PV.cd){pvCatchUp(gm);if(gm.r&&!PV.gs.done)pvFinish(gm);}
+    else if(PV.cd&&gm.r&&!PV.gs.done){$('count').style.display='none';PV.cd=false;pvCatchUp(gm);pvFinish(gm);}
     if(me==='h'&&!R.u&&!gm.r&&!PV.local)pvWrite('PUT','/gm',Object.assign({},gm,{r:'h',y:'left'})).catch(()=>{});   // 게임 중에 상대가 나가면 방장 승리
   }
   if(PV.showOver&&gm&&gm.r&&me==='h'&&!R.u&&!PV.local)pvOverStatus('상대가 방을 나갔어요.');
@@ -1602,9 +1616,20 @@ function pvNewGame(gm){
   if(om)pvBuildGoban();else{[...$('board').children].forEach(e=>{e._k=undefined;});}
   S=PV.gs.st;busy=false;timing=false;
   $('lvChip').textContent='친구 대전';$('lvChip').className='lv l2';$('modeTxt').textContent=om?'오목':'오델로';
+  document.body.classList.add('pv');PV.cd=true;
   pvNames();pvRender();show(null);$('quitBtn').textContent='나가기';pvQuitArm=0;
-  tip(PV.local?'':((gm.b===PV.role)?'내가 먼저 둬요! (바이러스)':'상대가 먼저 둬요. 나는 항체예요.'));
-  tone(660,.12,'triangle',.12);tone(990,.25,'triangle',.12,.15);
+  tip(PV.local?'':((gm.b===PV.role)?'내가 먼저 둬요! 나는 바이러스예요.':'상대가 먼저 둬요. 나는 항체예요.'));
+  if(gm.n>0||gm.r){PV.cd=false;return;}   // 이미 진행 중인 판(다시 들어온 경우)은 바로
+  const no=gm.no,cd=$('count'),steps=['3','2','1','시작!'];let k=0;cd.style.display='flex';   // 3, 2, 1, 시작! — 그동안은 둘 수 없고 시간도 흐르지 않아요
+  const step=()=>{if(!PV||!PV.gs||PV.gs.no!==no){cd.style.display='none';return;}
+    if(k>=steps.length){cd.style.display='none';PV.cd=false;PV.turnAt=performance.now();pvRender();pvTurnFx(true);pvOnRoom();return;}
+    cd.innerHTML=`<span class="${k===3?'go':''}">${steps[k]}</span>`;tone(k<3?660:990,k<3?.12:.25,'triangle',.12);k++;setTimeout(step,k===4?650:850);};
+  step();
+}
+function pvTurnFx(first){   // 내 차례가 되면: 띠가 톡 튀어나오고 짧은 소리·진동
+  if(!PV||!PV.gs||PV.gs.done||PV.cd)return;const mine=PV.local||pvTurnRole()===PV.role;if(!mine)return;
+  const T=$('pvTurn');T.classList.remove('go');void T.offsetWidth;T.classList.add('go');
+  tone(880,.08,'triangle',.08);tone(1320,.12,'triangle',.07,.08);try{if(!PV.local&&navigator.vibrate)navigator.vibrate(60);}catch(e){}
 }
 function pvNames(){
   const gm=PV.room.gm,bR=gm.b,wR=pvOpp(gm.b),me=PV.local?null:PV.role;
@@ -1619,7 +1644,7 @@ function pvCatchUp(gm){
     if(bad){if(!PV.local&&mover!==PV.role&&!gm.r)pvWrite('PUT','/gm',Object.assign({},gm,{r:PV.role,y:'bad'})).catch(()=>{});return;}
     last={idx,r,auto,mover,prev:gs.st};gs.st=r.st;gs.n++;gs.started=true;
   }
-  if(last){S=gs.st;PV.turnAt=performance.now();PV.sentN=-1;PV.awayShown=false;PV.sel=-1;pvAnimate(last,gm);}
+  if(last){S=gs.st;PV.turnAt=performance.now();PV.sentN=-1;PV.awayShown=false;PV.sel=-1;pvAnimate(last,gm);if(!gs.st.over)setTimeout(()=>pvTurnFx(),PV.room.g==='m'?250:900);}
 }
 function pvAnimate(L,gm){
   const om=PV.room.g==='m',mine=PV.local||L.mover===PV.role;
@@ -1641,6 +1666,11 @@ function pvRender(placed){
   if(!PV||!PV.gs)return;pvSetControl();S=PV.gs.st;
   if(PV.room.g==='m')pvRenderGoban(placed);else render();
   const myTurn=!PV.gs.done&&!PV.room.gm.r&&(PV.local||pvTurnRole()===PV.role);
+  {const T=$('pvTurn'),tr=pvTurnRole(),col=pvColorOf(tr),live=!PV.gs.done&&!PV.room.gm.r&&!PV.cd;
+    $('pvTurnIc').className='ic '+(col===BLACK?'b':'w');$('pvTurnIc').innerHTML=MARK[col];
+    $('pvTurnT').textContent=!live?(PV.cd?'곧 시작해요':'게임 끝'):PV.local?`${pvName(tr)} 차례`:myTurn?'내 차례!':`상대 차례 · ${pvName(tr)}`;
+    T.classList.toggle('me',live&&myTurn&&!PV.local||live&&PV.local);if(!(live&&(myTurn||PV.local)))T.classList.remove('go');
+    document.body.classList.toggle('myturn',live&&myTurn&&!PV.local);}
   if(!PV.gs.done&&!PV.room.gm.r){
     if(PV.local)tip(`${pvName(pvTurnRole())} 차례 (${pvColorOf(pvTurnRole())===BLACK?'바이러스':'항체'})`+(PV.room.g==='m'?(PV.sel>=0?' · 맞으면 [착수]':' · 자리를 누르고 [착수]'):''));
     else if(!PV.awayShown)tip(myTurn?(PV.room.g==='m'?(PV.sel>=0?'여기에 둘까요? 맞으면 [착수]를 누르세요.':'내 차례! 둘 자리를 누른 뒤 [착수]를 누르세요.'):'내 차례! 점선 동그라미 칸에 놓으세요.'):'상대가 생각 중…');
@@ -1667,7 +1697,7 @@ function pvRenderGoban(placed){
 }
 /* 내가 둘 때 */
 function pvTap(i){
-  if(!PV||!PV.gs||PV.gs.done||PV.room.gm.r||busy)return;
+  if(!PV||!PV.gs||PV.gs.done||PV.room.gm.r||busy||PV.cd)return;
   const tr=pvTurnRole();if(!PV.local&&tr!==PV.role){tip('상대 차례예요. 조금만 기다려 주세요.');return;}
   const st=PV.gs.st;
   if(PV.room.g==='m'&&!st.cells[i]&&oDouble3(st.cells,i,st.turn)){tip('쌍삼(3-3)은 둘 수 없어요. 빨간 X 칸은 금지예요.');toast('3-3 금지!',800);return;}
@@ -1687,7 +1717,7 @@ function pvSend(idx,auto){
 }
 /* 0.25초마다: 제한 시간 · 자동으로 두기 · 상대 연결 확인 */
 function pvTick(){
-  if(!PV||!PV.gs||!PV.room||!PV.room.gm)return;const gm=PV.room.gm,gs=PV.gs;
+  if(!PV||!PV.gs||!PV.room||!PV.room.gm||PV.cd)return;const gm=PV.room.gm,gs=PV.gs;
   if(gs.done||gm.r||gs.st.over){$('timer').className='timer off';return;}
   const el=(performance.now()-PV.turnAt)/1000,tr=pvTurnRole(),mine=PV.local||tr===PV.role;
   $('tbar').style.transform=`scaleX(${Math.max(0,1-el/PV_SEC)})`;$('timer').className='timer'+(el>PV_SEC-5?' low':'');
