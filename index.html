@@ -333,74 +333,116 @@ body.om .board{display:none}body.om .goban{display:grid}
 .pvst{font-size:14px;font-weight:800;color:#e23a2a;min-height:1.3em;margin-top:8px}
 .pvst.ok{color:#3b4aa0}
 
-/* ===== 친구 대전 로비·대기실 (크레이지 아케이드 느낌: 하늘색 판, 굵은 남색 테두리, 반짝이는 둥근 버튼) ===== */
-.screen.ca{background:linear-gradient(#8fdcff,#47a8f2 38%,#2a74cf);align-items:center}
-.cabox{position:relative;width:100%;max-width:430px;margin:auto;background:linear-gradient(#f4fbff,#dff0ff);border:4px solid #18468f;border-radius:20px;box-shadow:inset 0 0 0 3px #fff,0 7px 0 #0f2f66,0 16px 30px rgba(0,30,80,.35);padding:10px;color:#123a7a}
-.cahead{display:flex;align-items:center;gap:8px;background:linear-gradient(#5cc2ff,#1e7ee2 60%,#1a6fd0);border:3px solid #18468f;border-radius:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55);padding:7px 10px;color:#fff;text-shadow:0 2px 0 #10407f}
-.catt{flex:1;min-width:0;font-weight:900;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.carec{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:11px;line-height:1.35}
-.carec b{font-weight:900;font-size:12px}
-.canum{flex:none;background:#0f2f66;border:2px solid #fff;border-radius:9px;font-weight:900;font-size:17px;padding:1px 8px;letter-spacing:1px}
-.calist{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;margin:9px 0 6px;height:min(56vh,430px);overflow-y:auto;background:#bfe2ff;border:3px solid #6fb2ec;border-radius:14px;box-shadow:inset 0 3px 6px rgba(20,80,160,.18);padding:7px}
-.caempty{grid-column:1/-1;text-align:center;font-size:14px;line-height:1.6;color:#3a6aa8;padding:40px 8px}
-.caempty b{color:#ff7a00}
-.carm{display:flex;flex-direction:column;gap:5px;font-family:var(--f);text-align:left;background:linear-gradient(#ffffff,#e8f4ff);border:3px solid #4f9be0;border-radius:12px;box-shadow:0 3px 0 #2f6fb8;padding:6px 7px;cursor:pointer;color:#123a7a}
-.carm:active{transform:translateY(2px);box-shadow:0 1px 0 #2f6fb8}
+/* ===== 친구 대전 로비·대기실 (구성은 아케이드식, 색과 모양은 바이러스 오델로 그대로: 흰 카드 · 보라 테두리 · 초록/주황/파랑 버튼) ===== */
+.screen.ca{align-items:center}
+.cabox{position:relative;width:100%;max-width:420px;margin:auto;background:linear-gradient(#fff,#eef2ff);border:4px solid #7f8fe0;border-radius:28px;box-shadow:0 7px 0 #3b4aa0,0 16px 36px rgba(0,0,0,.4);padding:12px;color:#27356b}
+.cahead{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:2.5px dashed #d6dcfa}
+.catt{flex:1;min-width:0;font-weight:900;font-size:24px;color:#3b4aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.carec{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:11px;line-height:1.4;color:#5a6aa8}
+.carec b{font-weight:900;font-size:12.5px;color:#27356b}
+.canum{flex:none;background:linear-gradient(#a77bff,#6a35d6);color:#fff;border-radius:12px;font-weight:900;font-size:18px;padding:2px 10px;letter-spacing:1px;box-shadow:0 3px 0 #4a22a8}
+.calist{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;margin:10px 0 6px;height:min(54vh,420px);overflow-y:auto;background:#eef1ff;border:2.5px solid #d6dcfa;border-radius:18px;padding:8px}
+.caempty{grid-column:1/-1;text-align:center;font-size:14px;font-weight:700;line-height:1.7;color:#8a93c2;padding:44px 8px}
+.caempty b{color:#3fb81e;font-weight:900}
+.carm{display:flex;flex-direction:column;gap:6px;font-family:var(--f);text-align:left;background:#fff;border:2.5px solid #d6dcfa;border-radius:16px;box-shadow:0 4px 0 #c9d1fb;padding:8px 9px;cursor:pointer;color:#27356b}
+.carm:active{transform:translateY(2px);box-shadow:0 2px 0 #c9d1fb}
 .carm .rt{display:flex;align-items:center;gap:6px}
-.carm .no{flex:none;background:linear-gradient(#2a64c4,#163f8a);color:#fff;font-weight:900;font-size:13px;border-radius:7px;padding:2px 6px;letter-spacing:.5px}
+.carm .no{flex:none;background:linear-gradient(#a77bff,#6a35d6);color:#fff;font-weight:900;font-size:13px;border-radius:8px;padding:2px 6px;letter-spacing:.5px}
 .carm .tt{flex:1;min-width:0;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .carm .rb{display:flex;align-items:center;gap:6px}
-.gk{flex:none;display:inline-block;font-weight:900;font-size:11px;color:#fff;background:linear-gradient(#5fd03a,#2fa51c);border:2px solid #fff;border-radius:999px;padding:1px 8px;box-shadow:0 1px 0 rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.gk.m{background:linear-gradient(#ffb43a,#ff7a00)}
-.gk.big{font-size:14px;padding:3px 11px}
-.carm .ppl{font-weight:800;font-size:12px;color:#5a7ab0}
-.carm .stt{margin-left:auto;font-weight:900;font-size:11px;letter-spacing:.6px}
-.carm .stt.w{color:#14a83c}
-.carm .stt.p{color:#e2372a}
-.carm.play,.carm.full{background:linear-gradient(#eef1f6,#dde3ec);border-color:#9aaac2;box-shadow:0 3px 0 #7d8ca6}
-.carm.play .no,.carm.full .no{background:#7d8ca6}
-.caerr{min-height:1.2em;text-align:center;font-weight:800;font-size:13px;color:#e2372a;margin:0 0 6px}
-.cabar{display:flex;gap:7px}
-.cab{flex:1;position:relative;overflow:hidden;font-family:var(--f);font-weight:900;font-size:17px;color:#fff;border:3px solid #fff;border-radius:16px;padding:11px 4px;text-shadow:0 2px 0 rgba(0,0,0,.28);cursor:pointer;--sh:#1b5fb8;--ol:#16509c;box-shadow:0 0 0 2.5px var(--ol),0 5px 0 2px var(--sh)}
-.cab::before{content:"";position:absolute;left:6%;right:6%;top:3px;height:42%;border-radius:12px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.08));pointer-events:none}
-.cab:active{transform:translateY(3px);box-shadow:0 0 0 2.5px var(--ol),0 2px 0 2px var(--sh)}
-.cab:disabled{filter:grayscale(.9);opacity:.55;transform:none}
-.cab-o{background:linear-gradient(#ffd84a,#ff9d0a 55%,#ff8200);--sh:#b85600;--ol:#a84c00}
-.cab-g{background:linear-gradient(#a2f05a,#45c524 55%,#2fae17);--sh:#1d7d0c;--ol:#1a700a}
-.cab-b{background:linear-gradient(#8fd2ff,#3a92ee 55%,#2a7ee0);--sh:#174f9a;--ol:#144589}
-.cab.big{flex:1.6;font-size:21px}
-.cab.sm{flex:none;font-size:13px;padding:6px 10px;border-radius:12px}
-.camodal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,40,90,.45);border-radius:16px;padding:12px;z-index:3}
-.cadlg{width:100%;background:linear-gradient(#f4fbff,#dff0ff);border:4px solid #18468f;border-radius:18px;box-shadow:inset 0 0 0 3px #fff,0 6px 0 #0f2f66;padding:0 12px 12px;overflow:hidden}
-.cadt{margin:0 -12px 10px;background:linear-gradient(#5cc2ff,#1e7ee2);color:#fff;font-weight:900;font-size:19px;text-align:center;padding:8px;text-shadow:0 2px 0 #10407f;border-bottom:3px solid #18468f}
-.cal{text-align:left;font-weight:900;font-size:13px;color:#2a5aa0;margin:8px 2px 5px}
-.catitle{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #9ccaf2;border-radius:12px;padding:6px 6px 6px 12px}
-.catitle span{flex:1;min-width:0;text-align:left;font-weight:900;font-size:16px;color:#123a7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cagames{display:flex;gap:8px;margin-bottom:12px}
-.cagm{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--f);background:#fff;border:3px solid #9ccaf2;border-radius:14px;padding:9px 4px;color:#123a7a;cursor:pointer}
-.cagm b{font-weight:900;font-size:17px}.cagm small{font-size:11px;font-weight:700;color:#6a8ac0}
-.cagm.on{border-color:#ff8a00;background:linear-gradient(#fff8e6,#ffe7b8);box-shadow:0 0 0 2px #ffcf6a}
-.cagm .ico{display:grid;gap:2px;width:44px;height:44px;padding:3px;border-radius:8px;background:#1aa696}
+.gk{flex:none;display:inline-block;font-weight:900;font-size:11px;color:#fff;background:linear-gradient(#8ee84f,#3fb81e);border-radius:999px;padding:2px 9px;box-shadow:0 2px 0 #2a8a10}
+.gk.m{background:linear-gradient(#ffd84d,#ff9f0a);box-shadow:0 2px 0 #c46a00}
+.carm .ppl{font-weight:800;font-size:12px;color:#8a93c2}
+.carm .stt{margin-left:auto;font-weight:900;font-size:11px;letter-spacing:.6px;border-radius:6px;padding:1px 6px}
+.carm .stt.w{color:#1f9a48;background:#e3f8ea}
+.carm .stt.p{color:#e23a2a;background:#ffe6e3}
+.carm.play,.carm.full{background:#f3f4fa;box-shadow:0 4px 0 #dfe2f0}
+.carm.play .tt,.carm.full .tt{color:#8a93c2}
+.carm.play .no,.carm.full .no{background:#b4bad6}
+.caerr{min-height:1.2em;text-align:center;font-weight:800;font-size:13px;color:#e23a2a;margin:2px 0 4px}
+.cabar{display:flex;gap:8px}
+.cab{flex:1;font-family:var(--f);font-weight:900;font-size:18px;color:#fff;border:3px solid #fff;border-radius:20px;padding:11px 4px;text-shadow:0 2px 0 rgba(0,0,0,.25);cursor:pointer;letter-spacing:.3px;--sh:#3b4aa0;box-shadow:0 5px 0 var(--sh)}
+.cab:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sh)}
+.cab:disabled{filter:grayscale(.85);opacity:.5;transform:none}
+.cab-o{background:linear-gradient(#ffd84d,#ff9f0a);--sh:#c46a00}
+.cab-g{background:linear-gradient(#8ee84f,#3fb81e);--sh:#2a8a10}
+.cab-b{background:linear-gradient(#8fa0f0,#5a6ad8);--sh:#3b4aa0}
+.cab.big{flex:1.6;font-size:22px}
+.cab.sm{flex:none;font-size:13px;padding:6px 11px;border-radius:14px;box-shadow:0 3px 0 var(--sh)}
+.camodal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,26,56,.55);border-radius:24px;padding:12px;z-index:3}
+.cadlg{width:100%;background:linear-gradient(#fff,#eef2ff);border:4px solid #7f8fe0;border-radius:24px;box-shadow:0 6px 0 #3b4aa0;padding:12px}
+.cadt{font-weight:900;font-size:24px;color:#3b4aa0;text-align:center;margin-bottom:4px}
+.cal{text-align:left;font-weight:900;font-size:13px;color:#5a6aa8;margin:10px 2px 6px}
+.catitle{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid #d6dcfa;border-radius:16px;padding:6px 6px 6px 12px}
+.catitle span{flex:1;min-width:0;text-align:left;font-weight:900;font-size:16px;color:#27356b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cagames{display:flex;gap:8px;margin-bottom:14px}
+.cagm{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--f);background:#fff;border:2.5px solid #d6dcfa;border-radius:18px;padding:10px 4px;color:#27356b;cursor:pointer}
+.cagm b{font-weight:900;font-size:17px}.cagm small{font-size:11px;font-weight:700;color:#8a93c2}
+.cagm.on{border-color:#ffb300;background:linear-gradient(#fffbea,#fff0c2);box-shadow:0 0 0 3px #ffe58a}
+.cagm .ico{display:grid;gap:2px;width:46px;height:46px;padding:4px;border-radius:9px;background:linear-gradient(#0f8577,#0b6a5f)}
 .cagm .ico.oth{grid-template-columns:1fr 1fr}
-.cagm .ico.omk{grid-template-columns:repeat(5,1fr);align-items:center;height:auto;padding:12px 3px}
+.cagm .ico.omk{grid-template-columns:repeat(5,1fr);align-items:center;height:auto;padding:13px 4px}
 .cagm .ico i{border-radius:50%;aspect-ratio:1}
-.cagm .ico i.b{background:radial-gradient(circle at 35% 30%,#5a5470,#17151f 65%)}
-.cagm .ico i.w{background:radial-gradient(circle at 35% 30%,#fff,#c6d0df 70%)}
-.caslots{display:flex;align-items:stretch;gap:6px;margin:12px 0 8px}
-.cavs{align-self:center;font-weight:900;font-size:22px;color:#ff8a00;text-shadow:0 2px 0 #fff,0 3px 0 #b85600}
-.caslot{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(#ffffff,#e6f3ff);border:3px solid #4f9be0;border-radius:16px;box-shadow:0 4px 0 #2f6fb8;padding:12px 6px 10px;min-height:150px}
-.caslot .av{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#cfe3f7);box-shadow:inset 0 0 0 3px #9ccaf2;position:relative}
+.cagm .ico i.b{background:radial-gradient(circle at 35% 30%,#4a4660,#17151f 65%)}
+.cagm .ico i.w{background:radial-gradient(circle at 35% 30%,#fff,#c2cddd 70%)}
+.pvgsw{display:flex;align-items:center;gap:8px;margin:10px 2px 0}
+.pvgsw>span{font-weight:900;font-size:13px;color:#5a6aa8}
+.pvgsw .seg{flex:1;display:flex;background:#eef1ff;border:2.5px solid #d6dcfa;border-radius:14px;padding:3px;gap:3px}
+.pvgsw .seg button{flex:1;font-family:var(--f);font-weight:900;font-size:15px;color:#8a93c2;background:transparent;border:0;border-radius:10px;padding:7px 0;cursor:pointer}
+.pvgsw .seg button.on[data-g=o]{color:#fff;background:linear-gradient(#8ee84f,#3fb81e);box-shadow:0 2px 0 #2a8a10}
+.pvgsw .seg button.on[data-g=m]{color:#fff;background:linear-gradient(#ffd84d,#ff9f0a);box-shadow:0 2px 0 #c46a00}
+.pvgsw .seg button:disabled{cursor:default}
+.pvgsw small{font-size:11px;font-weight:700;color:#8a93c2}
+.caslots{display:flex;align-items:stretch;gap:6px;margin:12px 0 10px}
+.cavs{align-self:center;font-weight:900;font-size:20px;color:#8a93c2}
+.caslot{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:2.5px solid #d6dcfa;border-radius:20px;box-shadow:0 4px 0 #c9d1fb;padding:14px 6px 12px;min-height:152px}
+.caslot .av{width:62px;height:62px;border-radius:50%;background:linear-gradient(#f4f6ff,#e2e7fb);box-shadow:inset 0 0 0 3px #d6dcfa;position:relative}
 .caslot .av svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 .caslot .nm{font-weight:900;font-size:16px;text-align:center;word-break:keep-all}
-.caslot .tg{font-weight:900;font-size:12px;color:#fff;border-radius:999px;padding:2px 10px;letter-spacing:.5px}
-.caslot .tg.own{background:linear-gradient(#ffd84a,#ff9d0a);color:#5a2a00}
-.caslot .tg.rdy{background:linear-gradient(#7fe04a,#2fae17)}
-.caslot .tg.wait{background:#9aaac2}
-.caslot.empty{background:repeating-linear-gradient(45deg,#eef6ff 0 10px,#e2efff 10px 20px);border-style:dashed;box-shadow:none}
-.caslot.empty .av{background:#e6eef8;box-shadow:inset 0 0 0 3px #c5d6ec}
-.caslot.empty .nm{color:#8aa0c4}.caslot .sl{font-size:12px;font-weight:700;color:#8aa0c4}
-.cainfo{text-align:center;font-weight:900;font-size:15px;color:#1e5fb8;min-height:1.4em}
-.canote{text-align:center;font-weight:700;font-size:12px;color:#6a8ac0;margin:4px 0 10px}
+.caslot .tg{font-weight:900;font-size:12px;color:#fff;border-radius:999px;padding:2px 11px;letter-spacing:.5px}
+.caslot .tg.own{background:#ffd21f;color:#3a2600}
+.caslot .tg.rdy{background:linear-gradient(#3fd06c,#1f9a48)}
+.caslot .tg.wait{background:#b4bad6}
+.caslot.empty{background:#f6f7fd;border-style:dashed;box-shadow:none}
+.caslot.empty .av{background:#eef0f8;box-shadow:inset 0 0 0 3px #dfe2f0}
+.caslot.empty .nm{color:#b4bad6}.caslot .sl{font-size:12px;font-weight:700;color:#b4bad6}
+.cainfo{text-align:center;font-weight:900;font-size:15px;color:#3b4aa0;min-height:1.4em}
+.cainfo.warn{color:#e23a2a}
+.canote{text-align:center;font-weight:700;font-size:12px;color:#8a93c2;margin:4px 0 12px}
+/* 오목: 마지막 수는 돌 둘레의 노란 고리로 (가운데 그림을 가리지 않게) */
+.g .lm{width:auto;height:auto;inset:-1px;background:none;border:3px solid #ffd21f;box-shadow:0 0 8px 2px rgba(255,210,31,.75);animation:lmp 1.4s ease-in-out infinite}
+@keyframes lmp{50%{box-shadow:0 0 3px 0 rgba(255,210,31,.4)}}
+/* ===== 친구 대전 결과 ===== */
+.pvres{padding-top:8px}
+#pvOver .card h2{font-size:38px;letter-spacing:1px;margin:2px 0 0;text-shadow:0 3px 0 rgba(0,0,0,.08)}
+.res-win #pvTitle{color:#1f9a48}.res-lose #pvTitle{color:#6a35d6}.res-draw #pvTitle{color:#5a6aa8}
+.pvwhy{display:inline-block;margin:6px 0 10px;font-weight:800;font-size:14px;color:#5a6aa8;background:#fff;border:2px solid #d6dcfa;border-radius:999px;padding:3px 14px}
+.pvvs{display:flex;align-items:stretch;gap:6px}
+.pvvs .mid{align-self:center;font-weight:900;font-size:16px;color:#b4bad6}
+.pvp{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:3px solid #dfe3f5;border-radius:20px;padding:20px 6px 10px;min-width:0}
+.pvp .rb{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-weight:900;font-size:12px;letter-spacing:2px;color:#fff;border-radius:999px;padding:2px 12px;white-space:nowrap}
+.pvp .stone{width:50px;height:50px;display:flex;align-items:center;justify-content:center}
+.pvp .stone .st3{width:100%;height:100%}
+.pvp .nm{font-weight:900;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvp .nm em{font-style:normal;font-size:11px;color:#fff;background:#7f8fe0;border-radius:6px;padding:0 5px;margin-left:3px;vertical-align:2px}
+.pvp .rl{font-weight:700;font-size:11.5px;color:#8a93c2}
+.pvp .ct{font-weight:900;font-size:34px;line-height:1.05;color:#27356b}.pvp .ct small{font-size:13px;color:#8a93c2;margin-left:2px}
+.pvp .mk{font-weight:900;font-size:14px;color:#8a93c2;min-height:1.3em}
+.pvp.win{border-color:#ffd21f;background:linear-gradient(#fffdf2,#fff3c4);box-shadow:0 4px 0 #e0b400,0 0 18px rgba(255,210,31,.45)}
+.pvp.win .rb{background:linear-gradient(#ffd84d,#ff9f0a);box-shadow:0 2px 0 #c46a00}
+.pvp.win .mk{color:#c46a00}
+.pvp.lose{opacity:.78}
+.pvp.lose .rb{background:#b4bad6}
+.pvp.draw .rb{background:#8fa0f0}
+.pvp .cw{position:absolute;top:-30px;left:50%;width:30px;margin-left:-15px;display:none}
+.pvp.win .cw{display:block;animation:bob 1.2s ease-in-out infinite}
+.pvbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:10px 4px 0;border:2.5px solid #d6dcfa;background:#fff}
+.pvbar .b{background:linear-gradient(#4a4660,#17151f)}.pvbar .w{background:linear-gradient(#ffffff,#d5dde9);flex:1}
+.pvfive{display:flex;justify-content:center;gap:4px;margin:10px 0 0}
+.pvfive i{width:22px;height:22px;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,.25);animation:pop5 .35s backwards}
+.pvfive i.b{background:radial-gradient(circle at 35% 30%,#4a4660,#17151f 65%)}.pvfive i.w{background:radial-gradient(circle at 35% 30%,#fff,#c2cddd 70%);box-shadow:0 2px 0 rgba(0,0,0,.2),inset 0 0 0 1.5px #dfe6f0}
+@keyframes pop5{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+#pvOver .pvrec{margin-top:12px}
 </style>
 </head>
 <body>
@@ -572,7 +614,8 @@ body.om .board{display:none}body.om .goban{display:grid}
 
 <div class="screen ca" id="pvRoom">
   <div class="cabox">
-    <div class="cahead"><span class="canum" id="pvRNum">01</span><span class="catt" id="pvRTitle"></span><span class="gk big" id="pvRGame">오델로</span></div>
+    <div class="cahead"><span class="canum" id="pvRNum">01</span><span class="catt" id="pvRTitle"></span></div>
+    <div class="pvgsw"><span>게임</span><div class="seg" id="pvGSw"><button data-g="o">오델로</button><button data-g="m">오목</button></div></div>
     <div class="caslots"><div class="caslot" id="pvSlotH"></div><div class="cavs">VS</div><div class="caslot" id="pvSlotU"></div></div>
     <div class="cainfo" id="pvRInfo"></div>
     <div class="canote" id="pvRNote"></div>
@@ -581,18 +624,20 @@ body.om .board{display:none}body.om .goban{display:grid}
 </div>
 
 <div class="screen" id="pvOver">
-  <div class="card">
+  <div class="card pvres">
     <div class="hero"><div class="halo"></div><i class="sp" style="left:16%;top:30%"></i><i class="sp" style="left:80%;top:22%;animation-delay:.5s"></i><i class="sp" style="left:26%;top:78%;animation-delay:.9s"></i><i class="sp" style="left:74%;top:72%;animation-delay:.3s"></i>
       <svg class="crown" viewBox="0 0 60 40"><path d="M6 34 L3 10 L18 22 L30 4 L42 22 L57 10 L54 34 Z" fill="#ffd21f" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/><circle cx="3" cy="10" r="3.5" fill="#ff7a6a"/><circle cx="30" cy="4" r="3.5" fill="#ff7a6a"/><circle cx="57" cy="10" r="3.5" fill="#ff7a6a"/></svg>
       <div class="st s" id="pvHero"></div></div>
     <div class="verdict" id="pvBadge"></div>
     <h2 id="pvTitle"></h2>
-    <div class="sub" id="pvSub"></div>
-    <div class="score" id="pvScore">
-      <div class="side" id="pvSB"><div class="st s b" id="pvIcoB"></div><b id="pvNB"></b><small id="pvLB"></small></div>
-      <i>:</i>
-      <div class="side" id="pvSW"><div class="st s w" id="pvIcoW"></div><b id="pvNW"></b><small id="pvLW"></small></div>
+    <div class="pvwhy" id="pvSub"></div>
+    <div class="pvvs">
+      <div class="pvp" id="pvPB"><div class="rb"></div><div class="stone"></div><div class="nm"></div><div class="rl">바이러스 · 먼저 둠</div><div class="ct"></div><div class="mk"></div></div>
+      <div class="mid">VS</div>
+      <div class="pvp" id="pvPW"><div class="rb"></div><div class="stone"></div><div class="nm"></div><div class="rl">항체</div><div class="ct"></div><div class="mk"></div></div>
     </div>
+    <div class="pvbar" id="pvBar"><div class="b"></div><div class="w"></div></div>
+    <div class="pvfive" id="pvFive"></div>
     <div class="pvrec" id="pvRec2"></div>
     <div class="pvst" id="pvSt"></div>
     <button class="btn" id="pvOk">확인</button>
@@ -1461,7 +1506,8 @@ function pvCurNo(){const gm=PV.room&&PV.room.gm;return gm?gm.no:0;}
 function pvRoomDraw(){
   const R=PV.room;if(!R||!R.h)return;
   $('pvRNum').textContent=PV.code;$('pvRTitle').textContent=PV_TITLES[R.ti]||PV_TITLES[0];
-  const G=$('pvRGame');G.textContent=R.g==='m'?'오목':'오델로';G.className='gk big'+(R.g==='m'?' m':'');
+  const host=PV.local||PV.role==='h';
+  document.querySelectorAll('#pvGSw button').forEach(b=>{b.classList.toggle('on',b.dataset.g===R.g);b.disabled=!host||b.dataset.g===R.g;});
   const ready=PV.local||!!(R.u&&R.rdy&&R.rdy.u===pvCurNo()),me=PV.role;
   const slot=(el,who,tag,cls)=>{if(!who){el.className='caslot empty';el.innerHTML='<div class="av"></div><div class="nm">빈 자리</div><div class="sl">친구를 기다리는 중…</div>';return;}
     el.className='caslot';el.innerHTML=`<div class="av">${PV_AVA(cls)}</div><div class="nm"></div><div class="tg ${tag.c}">${tag.t}</div>`;el.querySelector('.nm').textContent=who.name+(!PV.local&&who.uid===(ME&&ME.uid)?' (나)':'');};
@@ -1470,10 +1516,16 @@ function pvRoomDraw(){
   const B=$('pvGo'),I=$('pvRInfo');
   if(PV.local){B.textContent='시작';B.className='cab cab-o big';B.disabled=false;I.textContent='시작을 누르면 한 기기에서 둘이 번갈아 둬요.';}
   else if(me==='h'){B.textContent='시작';B.className='cab cab-o big';B.disabled=!(R.u&&ready);
-    I.textContent=!R.u?'친구가 들어오기를 기다리는 중… (방 번호 '+PV.code+')':ready?'친구가 준비됐어요! 시작을 눌러 주세요.':'친구가 준비하면 시작할 수 있어요.';}
+    I.className='cainfo'+(PV.gNote?' warn':'');if(PV.gNote&&Date.now()<PV.gNoteT){I.textContent=PV.gNote;}else I.textContent=!R.u?'친구가 들어오기를 기다리는 중… (방 번호 '+PV.code+')':ready?'친구가 준비됐어요! 시작을 눌러 주세요.':'친구가 준비하면 시작할 수 있어요.';}
   else{B.className='cab big '+(ready?'cab-b':'cab-g');B.textContent=ready?'준비 취소':'준비';B.disabled=false;
-    I.textContent=ready?'방장이 시작하기를 기다리는 중…':'준비를 누르면 방장이 시작할 수 있어요.';}
+    I.className='cainfo'+(PV.gNote&&Date.now()<PV.gNoteT?' warn':'');if(PV.gNote&&Date.now()<PV.gNoteT){I.textContent=PV.gNote;}else I.textContent=ready?'방장이 시작하기를 기다리는 중…':'준비를 누르면 방장이 시작할 수 있어요.';}
   $('pvRNote').textContent=pvCurNo()?`판마다 먼저 두는 쪽(바이러스)이 바뀌어요 · 지금까지 ${pvCurNo()}판`:'먼저 두는 쪽(바이러스)은 첫 판에 무작위로 정해져요';
+}
+function pvSwitchGame(g){   // 방장만: 대기실에서 게임 종류 바꾸기 (친구 준비는 풀려요)
+  if(!PV||!PV.room||pvPlaying(PV.room)||PV.room.g===g)return;if(!PV.local&&PV.role!=='h')return;
+  if(PV.local){PV.room.g=g;pvRoomDraw();return;}
+  document.querySelectorAll('#pvGSw button').forEach(b=>b.disabled=true);
+  pvWrite('PATCH','',{g,rdy:null}).catch(()=>{$('pvRInfo').textContent='바꾸지 못했어요. 다시 눌러 주세요.';pvRoomDraw();});
 }
 function pvGo(){
   if(!PV||!PV.room)return;const R=PV.room,gm=R.gm,B=$('pvGo');
@@ -1506,6 +1558,11 @@ function pvOnRoom(){
     if(PV.showOver){pvOverStatus('상대가 방을 나갔어요.');PV.closed=true;if(PV.es)PV.es.close();clearInterval(pvLoop);clearInterval(pvHbT);return;}
     pvClose(PV.role==='u'?'방장이 나가서 방이 없어졌어요.':'');return;}
   const gm=R.gm,me=PV.role,now=pvNow();
+  // 방장이 게임 종류를 바꾸면: 친구가 준비해 둔 상태였으면 준비가 풀리고 알림
+  if(PV.lastG&&PV.lastG!==R.g&&!PV.local){const nm=R.g==='m'?'오목으로':'오델로로';
+    PV.gNote=me==='u'?(PV.wasReady?`방장이 게임을 ${nm} 바꿨어요. 준비가 풀렸으니 다시 준비해 주세요!`:`방장이 게임을 ${nm} 바꿨어요.`):(PV.wasReady?`게임을 ${nm} 바꿔서 친구 준비가 풀렸어요.`:'');
+    PV.gNoteT=Date.now()+6000;if(PV.gNote){toast(me==='u'?`게임이 ${nm} 바뀌었어요`:`${nm} 바꿨어요`,1200);setTimeout(()=>{if(PV&&$('pvRoom').style.display==='flex')pvRoomDraw();},6100);}}
+  PV.lastG=R.g;PV.wasReady=!!(R.u&&R.rdy&&R.rdy.u===(gm?gm.no:0));
   if(!PV.local&&me==='u'&&(!R.u||R.u.uid!==ME.uid)){pvClose('방에서 나왔어요.');return;}
   if(!PV.local&&!pvPlaying(R)&&PV.offOk){   // 대기실에서 상대가 사라졌으면 정리
     const hb=R.hb||{},uid=R.u&&R.u.uid;if(uid!==PV.uId){PV.uId=uid;PV.uSeenAt=Date.now();}   // 방금 들어온 친구는 신호가 아직 없을 수 있어요
@@ -1634,17 +1691,23 @@ function pvFinish(gm){
   if(!PV.local)pvRecord(res>0?'w':res<0?'l':'d');
   pvRender();
   const om=PV.room.g==='m',winCol=r==='d'?0:pvColorOf(r),b=count(gs.st.cells,BLACK),w=count(gs.st.cells,WHITE);
-  const why={end:om?(r==='d'?'판이 가득 찼어요':'5목 완성!'):`돌 ${Math.max(b,w)} : ${Math.min(b,w)}`,quit:res>0?'상대가 기권했어요':'기권했어요',left:res>0?'상대 연결이 끊겨서 이겼어요':'연결이 끊겨서 졌어요',bad:res>0?'상대 기록에 이상한 수가 있었어요':'기록에 이상한 수가 있었어요'}[gm.y]||'';
-  const card=document.querySelector('#pvOver .card');card.className='card '+(res>0?'res-win':res<0?'res-lose':'res-draw');
+  const why={end:om?(r==='d'?'판이 가득 찼어요':`${winCol===BLACK?'바이러스':'항체'}가 다섯 개를 이었어요`):(r==='d'?'돌 수가 똑같아요':`${winCol===BLACK?'바이러스':'항체'}가 판을 차지했어요`),quit:res>0?'상대가 기권했어요':'기권했어요',left:res>0?'상대 연결이 끊겨서 이겼어요':'연결이 끊겨서 졌어요',bad:res>0?'상대 기록에 이상한 수가 있었어요':'기록에 이상한 수가 있었어요'}[gm.y]||'';
+  const card=document.querySelector('#pvOver .card');card.className='card pvres '+(res>0?'res-win':res<0?'res-lose':'res-draw');
   $('pvBadge').textContent=PV.local?(r==='d'?'DRAW':'WINNER'):(res>0?'YOU WIN':res<0?'YOU LOSE':'DRAW');
-  $('pvTitle').textContent=PV.local?(r==='d'?'무승부!':`${pvName(r)} 승리!`):(res>0?'승리!':res<0?'패배…':'무승부!');
+  $('pvTitle').textContent=PV.local?(r==='d'?'무승부!':`${pvName(r)} 승리!`):(res>0?'승리!':res<0?'패배':'무승부');
   $('pvSub').textContent=why;
   const hc=winCol||WHITE;$('pvHero').className='st s '+(hc===BLACK?'b':'w');$('pvHero').innerHTML=MARK[hc];
-  $('pvIcoB').innerHTML=MARK[BLACK];$('pvIcoW').innerHTML=MARK[WHITE];
-  $('pvNB').textContent=om?(winCol===BLACK?'승':winCol===WHITE?'패':'무'):b;$('pvNW').textContent=om?(winCol===WHITE?'승':winCol===BLACK?'패':'무'):w;
-  $('pvLB').textContent=pvName(gm.b)+(me===gm.b?' (나)':'');$('pvLW').textContent=pvName(pvOpp(gm.b))+(me===pvOpp(gm.b)?' (나)':'');
-  $('pvSB').className='side'+(winCol===BLACK?' win':winCol===WHITE?' lose':'');$('pvSW').className='side'+(winCol===WHITE?' win':winCol===BLACK?' lose':'');
-  pvRecDraw($('pvRec2'));pvOverStatus('');
+  const side=(id,col,role)=>{const P=$(id),st=winCol?(winCol===col?'win':'lose'):'draw';P.className='pvp '+st;
+    P.querySelector('.rb').textContent=st==='win'?'WIN':st==='lose'?'LOSE':'DRAW';
+    P.querySelector('.stone').innerHTML=stoneHTML(col);
+    const nm=P.querySelector('.nm');nm.textContent=pvName(role);if(me===role)nm.insertAdjacentHTML('beforeend','<em>나</em>');
+    P.querySelector('.ct').innerHTML=om?'':`${col===BLACK?b:w}<small>개</small>`;
+    P.querySelector('.mk').textContent=st!=='win'?(om?'':''):(gm.y==='end'?(om?'오목 완성!':'판 차지!'):gm.y==='quit'?'기권승':gm.y==='left'?'연결 끊김 승':'반칙승');};
+  side('pvPB',BLACK,gm.b);side('pvPW',WHITE,pvOpp(gm.b));
+  const bar=$('pvBar');bar.style.display=om?'none':'';if(!om){bar.querySelector('.b').style.flex='0 0 '+(b+w?b/(b+w)*100:50)+'%';}
+  const F=$('pvFive');F.innerHTML=om&&gm.y==='end'&&winCol?[0,1,2,3,4].map(k=>`<i class="${winCol===BLACK?'b':'w'}" style="animation-delay:${.15+k*.09}s"></i>`).join(''):'';
+  {const r2=PVREC||{},f=(k,n)=>{const x=r2[k]||{};return `<div>${n} 전적<b>${x.w||0}승 ${x.l||0}패${x.d?` ${x.d}무`:''}</b></div>`;};$('pvRec2').innerHTML=ONLINE&&ME?f('o','오델로')+f('m','오목'):'';}
+  pvOverStatus('');
   if(res>0||PV.local){tone(523,.12,'triangle',.1);tone(659,.12,'triangle',.1,.12);tone(784,.25,'triangle',.1,.24);}else if(res<0){tone(300,.2,'sawtooth',.06);tone(220,.35,'sawtooth',.06,.2);}
   const no=gs.no;setTimeout(()=>{if(PV&&PV.gs&&PV.gs.no===no&&PV.showOver)show('pvOver');},gm.y==='end'?900:300);
 }
@@ -1665,7 +1728,7 @@ $('pvMake').onclick=pvOpenMake;$('pvQuick').onclick=pvQuick;$('pvBack').onclick=
 $('pvMkRe').onclick=()=>{let t;do{t=Math.floor(Math.random()*PV_TITLES.length);}while(t===pvMkTi);pvMkTi=t;pvMkDraw();};
 document.querySelectorAll('#pvMk .cagm').forEach(b=>b.onclick=()=>{pvMkG=b.dataset.g;pvMkDraw();});
 $('pvMkOk').onclick=()=>pvCreate(pvMkG,pvMkTi);$('pvMkNo').onclick=()=>{$('pvMk').style.display='none';};
-$('pvGo').onclick=pvGo;$('pvOut').onclick=pvLeave;$('pvOk').onclick=pvOk;
+$('pvGo').onclick=pvGo;document.querySelectorAll('#pvGSw button').forEach(b=>b.onclick=()=>pvSwitchGame(b.dataset.g));$('pvOut').onclick=pvLeave;$('pvOk').onclick=pvOk;
 
 build();$('mW').innerHTML=MARK[WHITE];$('mB').innerHTML=MARK[BLACK];S=newState();S.over=true;render();renderMain();show('main');
 autoLogin();
