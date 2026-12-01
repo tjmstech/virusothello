@@ -1142,6 +1142,7 @@ function startGame(lv,m){
   if(mode==='rank'&&ME&&ME.rec&&winGain(lv,ME.rec.points)===0){openLevels('rank');return;}
   gid++;level=lv;seed=(Math.random()*4294967296)>>>0;S=newState(rng32(seed));aiRnd=rng32(seed^0x9E3779B9);mv='';tms=[];logId=null;busy=false;autos=0;started=false;show(null);timing=false;$('timer').className='timer off';$('tbar').style.transform='scaleX(1)';
   const lc=$('lvChip');lc.textContent=LVN[lv];lc.className='lv l'+lv;$('modeTxt').textContent=modeLabel();
+  $('nameW').textContent='항체 (나)';$('nameB').textContent='바이러스 (상대)';$('quitBtn').textContent='메인으로 나가기';   // 친구 대전 뒤에도 원래 이름표로
   [...$('board').children].forEach(e=>{e._k=undefined;});
   render();tip('');
   const g=gid,cd=$('count'),steps=['3','2','1','시작!'];let k=0;cd.style.display='flex';
@@ -1569,6 +1570,7 @@ function pvGo(){
 function pvClose(msg){   // 방에서 완전히 나와 로비로
   if(!PV)return;if(PV.es)PV.es.close();clearInterval(pvLoop);clearInterval(pvHbT);const local=PV.local;PV=null;
   try{localStorage.removeItem('voPvLast');}catch(e){}
+  $('nameW').textContent='항체 (나)';$('nameB').textContent='바이러스 (상대)';$('quitBtn').textContent='메인으로 나가기';$('lvChip').textContent=LVN[1];$('lvChip').className='lv l1';$('modeTxt').textContent='VS';
   document.body.classList.remove('om','pv','myturn');$('count').style.display='none';busy=false;timing=false;control={[BLACK]:'ai',[WHITE]:'human'};$('timer').className='timer off';
   S=newState();S.over=true;[...$('board').children].forEach(e=>{e._k=undefined;});render();tip('');
   openPvp();if(msg)setTimeout(()=>{$('pvErr').textContent=msg;},60);
