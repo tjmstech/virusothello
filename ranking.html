@@ -86,8 +86,8 @@ button,input{font-family:var(--f)}
 .pwt .pwn{font-size:12px;opacity:.8;line-height:1.5;margin-bottom:4px}
 .pwt .pwi{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(128,140,200,.4);font-size:14px}
 .pwt .pwi .who{flex:1;min-width:0}.pwt .pwi small{display:block;font-size:12px;opacity:.75}
-</style>
 .admmore{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;opacity:.95}
+</style>
 
 </head>
 <body>
@@ -595,7 +595,7 @@ $('pvlogBtn').onclick=openPvlog;
 })();
 
 /* ---- 관리자 화면 가볍게: 처음엔 학생 화면처럼 위쪽만, [더보기]를 누를 때마다 50개씩 더 ---- */
-let ADM_LIM=30,ADM_MORE=0;
+var ADM_LIM=30,ADM_MORE=0;
 function admCut(view){if(!admin||view.length<=ADM_LIM){ADM_MORE=0;return view;}ADM_MORE=view.length;return view.slice(0,ADM_LIM);}
 function admMoreBtn(L){if(!admin||!ADM_MORE)return;const w=document.createElement('div');w.className='admmore';
   const b=document.createElement('button');b.className='b';b.textContent=`더보기 (+50)`;b.onclick=()=>{ADM_LIM+=50;render(true);};
