@@ -1772,6 +1772,7 @@ function pvFinish(gm){
   const gs=PV.gs;gs.done=true;PV.showOver=true;$('timer').className='timer off';
   const me=PV.local?null:PV.role,r=gm.r,res=PV.local?(r==='d'?0:1):(r==='d'?0:r===me?1:-1);
   if(!PV.local)pvRecord(res>0?'w':res<0?'l':'d');
+  if(!PV.local)pvSaveLog(gm);
   pvRender();
   const om=PV.room.g==='m',winCol=r==='d'?0:pvColorOf(r),b=count(gs.st.cells,BLACK),w=count(gs.st.cells,WHITE);
   const why={end:om?(r==='d'?'판이 가득 찼어요':`${winCol===BLACK?'바이러스':'항체'}가 다섯 개를 이었어요`):(r==='d'?'돌 수가 똑같아요':`${winCol===BLACK?'바이러스':'항체'}가 판을 차지했어요`),quit:res>0?'상대가 기권했어요':'기권했어요',left:res>0?'상대 연결이 끊겨서 이겼어요':'연결이 끊겨서 졌어요',bad:res>0?'상대 기록에 이상한 수가 있었어요':'기록에 이상한 수가 있었어요'}[gm.y]||'';
@@ -1796,6 +1797,12 @@ function pvOverStatus(t){$('pvSt').textContent=t;}
 function pvOk(){if(!PV)return;if(PV.closed){pvClose();return;}
   if(!PV.local&&PV.room){PV.recs=PV.recs||{};if(ME&&PVREC)PV.recs[ME.id]=PVREC;for(const r of ['h','u']){const w=PV.room[r];if(w&&w.id!==(ME&&ME.id))pvLoadRec(w.id,true);}}
   pvShowRoom();}
+/* 관리자용 판 기록: /vo/pvplog/<방번호_판시드> — 두 사람 중 먼저 쓴 쪽 하나만 남아요 (관리자만 읽을 수 있어요) */
+function pvSaveLog(gm){
+  const R=PV.room;if(!R||!R.h||!R.u||!gm||!gm.r)return;
+  const key=PV.code+'_'+gm.sd,P=x=>({id:x.id,name:x.name});
+  dbWrite('PUT','/vo/pvplog/'+key,{g:R.g,room:PV.code,no:gm.no,h:P(R.h),u:P(R.u),b:gm.b,mv:gm.mv||'',n:gm.n||0,sd:gm.sd,r:gm.r,y:gm.y||'end',by:ME.id,t:SV}).catch(()=>{});
+}
 /* 전적 (내 기록만, 한 판에 한 번) */
 function pvRecord(k){
   if(!PV||PV.local||!ME||!PV.gs||!PV.room||!PV.room.gm)return;const key=PV.code+':'+PV.room.gm.sd;if(PV.recorded[key])return;PV.recorded[key]=1;

@@ -67,6 +67,15 @@ button,input{font-family:var(--f)}
 .vfnote{color:#5a6aa8;margin:8px 0 4px;line-height:1.5}
 .vfn{padding:16px;text-align:center;color:#5a6aa8}
 .vfr{border:2px solid #e3e7f5;border-radius:10px;padding:8px 10px;margin-top:8px}
+.pvq{display:flex;gap:6px;margin:8px 0 2px}.pvq input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border:2px solid #d6dcfa;border-radius:10px}
+.pvl{border:2px solid #e3e7f5;border-radius:10px;padding:7px 10px;margin-top:6px;line-height:1.55}
+.pvl .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pvl .g{font-weight:900;font-size:11px;color:#fff;border-radius:999px;padding:1px 8px;background:#3fb81e}.pvl .g.m{background:#ff9f0a}
+.pvl .dt{color:#8a93c2;font-size:12px}.pvl .vs{font-weight:800}.pvl .w{color:#1f9a48}.pvl .w::after{content:'승';margin-left:4px;font-size:11px;color:#fff;background:#1f9a48;border-radius:6px;padding:0 5px;vertical-align:1px}.pvl .why{font-size:12px;color:#5a6aa8}
+.pvl .why.bad{color:#e23a2a;font-weight:800}
+.pvl .acts{display:flex;gap:6px;margin-top:4px}
+.pvrp{margin-top:8px;text-align:center}.pvrp canvas{width:min(100%,360px);border-radius:10px;background:#0f8577}
+.pvrp .ctl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}.pvrp input[type=range]{flex:1;max-width:260px}
+.pvrp .st{font-weight:800;margin-top:4px}
 .vh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.vh .b{margin-left:auto}
 .vh .w{color:#1f9a48;font-weight:900}.vh .l{color:#e23a2a;font-weight:900}.vh .q{color:#8a93c2;font-weight:900}
 .vt{color:#5a6aa8;margin-top:5px}
@@ -106,6 +115,7 @@ button,input{font-family:var(--f)}
         <b>비번 초기화</b>: 학생이 같은 학번·이름으로 새 비밀번호를 정해 다시 들어올 수 있어요. 점수와 티어는 그대로예요.<br>
         <b>저장</b>: 이름·점수·승·패를 직접 고쳐요. 배치고사 중인 계정은 저장하면 배치 완료로 바뀌어 티어가 보여요. <b>삭제</b>: 계정 기록을 지워요(되돌릴 수 없어요).
       </div>
+      <button class="b" id="pvlogBtn" style="margin-top:8px">친구 대전 기록 보기</button>
       <button class="b gray" id="logoutBtn" style="margin-top:8px">관리자 모드 끄기</button>
       <div class="err" id="admErr"></div>
       <details class="roster" id="banBox">
@@ -487,6 +497,62 @@ $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();
 $('logoutBtn').onclick=()=>{token=null;admin=false;$('adminBar').style.display='none';$('admBtn').style.display='inline-block';document.body.classList.remove('admin');render();};
 connect();loadBan();
 $('vfX').onclick=()=>{$('vf').style.display='none';vfOpen=null;};
+/* ---- 친구 대전 기록 (관리자만) ----
+   게임이 끝날 때마다 /vo/pvplog 에 한 판씩 남아요: 누가 누구와, 어떤 게임을, 어떻게 끝났는지, 수순 전체.
+   [수순 보기]로 처음부터 한 수씩 다시 볼 수 있어요. */
+const PB64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+let PVLOGS=[];
+async function openPvlog(){
+  const P=$('vf'),B=$('vfB');P.style.display='flex';$('vfT').textContent='친구 대전 기록';vfOpen='pvlog';B.innerHTML='<div class="vfn">불러오는 중…</div>';
+  try{const q=await fetch(DB+'/vo/pvplog.json?orderBy=%22t%22&limitToLast=300&auth='+encodeURIComponent(token));if(!q.ok)throw new Error(q.status);
+    const d=await q.json()||{};PVLOGS=Object.keys(d).map(k=>Object.assign({k},d[k])).filter(x=>x&&x.h&&x.u).sort((a,b)=>(b.t||0)-(a.t||0));}
+  catch(e){B.innerHTML=`<div class="vfn">기록을 불러오지 못했어요 (${e.message}). Firebase 규칙이 게시됐는지 확인해 주세요.</div>`;return;}
+  B.innerHTML=`<div class="vfsum">최근 친구 대전 ${PVLOGS.length}판 (최대 300판까지 보여요)</div><div class="pvq"><input id="pvlQ" placeholder="학번이나 이름으로 찾기"></div><div id="pvlL"></div>`;
+  $('pvlQ').oninput=drawPvlog;drawPvlog();
+}
+function drawPvlog(){
+  const q=($('pvlQ')&&$('pvlQ').value||'').trim(),L=$('pvlL');if(!L)return;
+  const arr=PVLOGS.filter(x=>!q||[x.h.id,x.h.name,x.u.id,x.u.name].some(v=>String(v||'').includes(q)));
+  if(!arr.length){L.innerHTML='<div class="vfn">'+(PVLOGS.length?'찾는 기록이 없어요.':'아직 친구 대전 기록이 없어요. (이 기능을 올린 뒤부터 남아요)')+'</div>';return;}
+  L.innerHTML='';
+  for(const x of arr.slice(0,300)){
+    const bR=x.b,wR=bR==='h'?'u':'h',nm=r=>x[r].id+x[r].name,winner=x.r==='d'?null:x.r;
+    const why={end:x.g==='m'?(winner?'오목 완성':'판이 가득 참'):'끝까지 둠',quit:'기권',left:'연결 끊김',bad:'이상한 수 발견'}[x.y]||x.y;
+    const d=document.createElement('div');d.className='pvl';
+    d.innerHTML=`<div class="h"><span class="g ${x.g==='m'?'m':''}">${x.g==='m'?'오목':'오델로'}</span><span class="dt">${x.t?new Date(x.t).toLocaleString('ko-KR'):''} · ${x.room}번 방 · ${x.n||0}수</span></div>
+      <div class="vs"><span class="${winner===bR?'w':''}"></span> <small>(흑·바이러스)</small> vs <span class="${winner===wR?'w':''}"></span> <small>(백·항체)</small></div>
+      <div class="why ${x.y==='bad'?'bad':''}">결과: ${winner?nm(winner)+' 승':'무승부'} · ${why}${x.y==='quit'?` (${nm(winner==='h'?'u':'h')} 기권)`:''}${x.y==='left'?` (${nm(winner==='h'?'u':'h')} 연결 끊김)`:''}</div>
+      <div class="acts"><button class="b">수순 보기</button><button class="b gray">기록 삭제</button></div><div class="pvrp" style="display:none"></div>`;
+    const sp=d.querySelectorAll('.vs span');sp[0].textContent=nm(bR);sp[1].textContent=nm(wR);
+    const [bv,bd]=d.querySelectorAll('.acts button');
+    bv.onclick=()=>{const R=d.querySelector('.pvrp');if(R.style.display==='block'){R.style.display='none';return;}R.style.display='block';pvReplay(x,R);};
+    let arm=0;bd.onclick=async()=>{if(Date.now()-arm>3000){arm=Date.now();bd.textContent='한 번 더 누르면 삭제';return;}
+      try{const r=await fetch(DB+'/vo/pvplog/'+x.k+'.json?auth='+encodeURIComponent(token),{method:'DELETE'});if(!r.ok)throw new Error(r.status);PVLOGS=PVLOGS.filter(y=>y.k!==x.k);drawPvlog();}catch(e){bd.textContent='삭제 실패 ('+e.message+')';}};
+    L.appendChild(d);}
+}
+function pvReplay(x,R){   // 수순을 처음부터 다시 두며 보여 줘요
+  const om=x.g==='m',n=om?15:8,mv=[];for(let k=0;k<(x.mv||'').length;k+=2){const v=PB64.indexOf(x.mv[k])*64+PB64.indexOf(x.mv[k+1]);mv.push({i:v&1023,auto:!!(v&2048)});}
+  const st=[];let cells=om?new Array(225).fill(0):newState(rng32(((x.sd||0)^0x5B10C7)>>>0)).cells.slice(),turn=BLACK;st.push({cells:cells.slice(),last:-1,txt:'시작'});
+  const colOf=p=>p===BLACK?'흑':'백',who=p=>{const r=p===BLACK?x.b:(x.b==='h'?'u':'h');return x[r].name;};
+  for(let k=0;k<mv.length;k++){const m=mv[k];let txt;
+    if(m.i===1023){txt=`${k+1}수: ${who(turn)}(${colOf(turn)}) 넘김`;}
+    else{if(om){cells[m.i]=turn;}else{const f=flipsFor(cells,m.i,turn);cells[m.i]=turn;f.forEach(j=>cells[j]=turn);}
+      const xx=m.i%n,yy=Math.floor(m.i/n);txt=`${k+1}수: ${who(turn)}(${colOf(turn)}) ${om?String.fromCharCode(65+xx)+(yy+1):String.fromCharCode(97+xx)+(yy+1)}${m.auto?' · 시간 초과로 자동':''}`;}
+    st.push({cells:cells.slice(),last:m.i===1023?-1:m.i,txt});turn=other(turn);}
+  R.innerHTML=`<canvas width="360" height="360"></canvas><div class="st"></div><div class="ctl"><button class="b gray">◀</button><input type="range" min="0" max="${st.length-1}" value="${st.length-1}"><button class="b gray">▶</button></div>`;
+  const cv=R.querySelector('canvas'),c=cv.getContext('2d'),S=R.querySelector('.st'),rg=R.querySelector('input'),[pv,nx]=R.querySelectorAll('.ctl button');
+  const draw=k=>{const s=st[k],W=360,cs=W/n;c.fillStyle=om?'#1aa696':'#0f8577';c.fillRect(0,0,W,W);
+    c.strokeStyle=om?'rgba(6,70,62,.8)':'rgba(255,255,255,.12)';c.lineWidth=1;
+    for(let q=0;q<n;q++){if(om){c.beginPath();c.moveTo(cs/2,cs/2+q*cs);c.lineTo(W-cs/2,cs/2+q*cs);c.stroke();c.beginPath();c.moveTo(cs/2+q*cs,cs/2);c.lineTo(cs/2+q*cs,W-cs/2);c.stroke();}
+      else{c.strokeRect(q*cs,0,0,W);c.beginPath();c.moveTo(q*cs,0);c.lineTo(q*cs,W);c.stroke();c.beginPath();c.moveTo(0,q*cs);c.lineTo(W,q*cs);c.stroke();}}
+    for(let i=0;i<n*n;i++){const v=s.cells[i];if(!v)continue;const cx=(i%n+.5)*cs,cy=(Math.floor(i/n)+.5)*cs;
+      if(v===BLOCK){c.fillStyle='#2a2f55';c.fillRect(cx-cs*.42,cy-cs*.42,cs*.84,cs*.84);c.strokeStyle='#8a93c2';c.lineWidth=3;c.beginPath();c.moveTo(cx-cs*.2,cy-cs*.2);c.lineTo(cx+cs*.2,cy+cs*.2);c.moveTo(cx+cs*.2,cy-cs*.2);c.lineTo(cx-cs*.2,cy+cs*.2);c.stroke();continue;}
+      c.beginPath();c.arc(cx,cy,cs*.42,0,6.283);c.fillStyle=v===BLACK?'#1b1826':'#f4f6fb';c.fill();c.strokeStyle=v===BLACK?'#000':'#9aa6bc';c.lineWidth=1.2;c.stroke();}
+    if(s.last>=0){const cx=(s.last%n+.5)*cs,cy=(Math.floor(s.last/n)+.5)*cs;c.beginPath();c.arc(cx,cy,cs*.46,0,6.283);c.strokeStyle='#ffd21f';c.lineWidth=3;c.stroke();}
+    const b=s.cells.filter(v=>v===BLACK).length,w=s.cells.filter(v=>v===WHITE).length;S.textContent=s.txt+(om?'':` · 흑 ${b} : 백 ${w}`);rg.value=k;};
+  rg.oninput=()=>draw(+rg.value);pv.onclick=()=>draw(Math.max(0,+rg.value-1));nx.onclick=()=>draw(Math.min(st.length-1,+rg.value+1));draw(st.length-1);
+}
+$('pvlogBtn').onclick=openPvlog;
 
 /* ---- 학생 명단 관리 (관리자) ---- */
 (function(){
