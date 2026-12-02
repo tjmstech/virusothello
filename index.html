@@ -356,7 +356,11 @@ body.om .board{display:none}body.om .goban{display:grid}
 .carm .stt{margin-left:auto;font-weight:900;font-size:11px;letter-spacing:.6px;border-radius:6px;padding:1px 6px}
 .carm .stt.w{color:#1f9a48;background:#e3f8ea}
 .carm .stt.p{color:#e23a2a;background:#ffe6e3}
-.carm.play,.carm.full{background:#f3f4fa;box-shadow:0 4px 0 #dfe2f0}
+.carm.play,.carm.full{position:relative;background:repeating-linear-gradient(135deg,#f1f2f8 0 8px,#e8eaf3 8px 16px);border-color:#dfe2f0;box-shadow:0 4px 0 #dfe2f0;cursor:not-allowed}
+.carm.play .gk,.carm.full .gk,.carm.play .ppl,.carm.full .ppl{opacity:.55}
+.carm .lockb{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:1px;font-weight:900;font-size:12px;color:#fff;background:#8a93c2;border-radius:9px;padding:4px 0}
+.carm.play .lockb{background:linear-gradient(#ff7a6a,#e23a2a)}
+.carm .lockb svg{width:13px;height:13px}
 .carm.play .tt,.carm.full .tt{color:#8a93c2}
 .carm.play .no,.carm.full .no{background:#b4bad6}
 .caerr{min-height:1.2em;text-align:center;font-weight:800;font-size:13px;color:#e23a2a;margin:2px 0 4px}
@@ -396,6 +400,12 @@ body.om .board{display:none}body.om .goban{display:grid}
 .caslots{display:flex;align-items:stretch;gap:6px;margin:12px 0 10px}
 .cavs{align-self:center;font-weight:900;font-size:20px;color:#8a93c2}
 .caslot{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:2.5px solid #d6dcfa;border-radius:20px;box-shadow:0 4px 0 #c9d1fb;padding:14px 6px 12px;min-height:152px}
+.caslot{position:relative}
+.kickx{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(#ff8a7a,#e23a2a);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 0 #a8261a}
+.kickx svg{width:13px;height:13px}
+.kickc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.96);border-radius:18px;padding:8px;z-index:2}
+.kickc b{font-weight:900;font-size:14px;color:#27356b;text-align:center;word-break:keep-all}
+.kickc div{display:flex;gap:6px}
 .caslot .av{width:62px;height:62px;border-radius:50%;background:linear-gradient(#f4f6ff,#e2e7fb);box-shadow:inset 0 0 0 3px #d6dcfa;position:relative}
 .caslot .av svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 .caslot .nm{font-weight:900;font-size:16px;text-align:center;word-break:keep-all}
@@ -1473,12 +1483,14 @@ function pvDrawList(){
   const L=$('pvList'),now=Date.now(),ks=Object.keys(pvRooms||{}).filter(k=>/^\d{2}$/.test(k)&&!pvStale(pvRooms[k],now)).sort();
   if(!ks.length){L.innerHTML='<div class="caempty">아직 열린 방이 없어요.<br><b>방 만들기</b>로 첫 방을 열어 보세요!</div>';return;}
   L.innerHTML='';
-  for(const k of ks){const r=pvRooms[k],play=pvPlaying(r),full=!!r.u,b=document.createElement('button');
-    b.className='carm'+(play?' play':full?' full':'');
-    b.innerHTML=`<div class="rt"><span class="no">${k}</span><span class="tt"></span></div><div class="rb"><span class="gk ${r.g==='m'?'m':''}">${r.g==='m'?'오목':'오델로'}</span><span class="ppl">${full?2:1}/2</span><span class="stt ${play?'p':'w'}">${play?'PLAYING':'WAITING'}</span></div>`;
+  for(const k of ks){const r=pvRooms[k],play=pvPlaying(r),full=!!r.u,kick=!!(r.kb&&ME&&r.kb[ME.id]),b=document.createElement('button');
+    b.className='carm'+(play?' play':full?' full':kick?' full kick':'');
+    const lock=play||full||kick;
+    b.innerHTML=`<div class="rt"><span class="no">${k}</span><span class="tt"></span></div><div class="rb"><span class="gk ${r.g==='m'?'m':''}">${r.g==='m'?'오목':'오델로'}</span><span class="ppl">${full?2:1}/2</span><span class="stt ${play?'p':'w'}">${play?'PLAYING':'WAITING'}</span></div>`+
+      (lock?`<div class="lockb"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>${play?'게임 중 · 입장 불가':full?'꽉 참 · 입장 불가':'강퇴된 방 · 입장 불가'}</div>`:'');
     b.querySelector('.tt').textContent=PV_TITLES[r.ti]||PV_TITLES[0];
     b.onclick=()=>{if(r.h.id===ME.id){pvEnter(k,'h');pvLobbyStop();return;}
-      if(play){toast('게임 중인 방이에요',900);return;}if(full){toast('방이 꽉 찼어요',900);return;}pvJoin(k);};
+      if(play){toast('게임 중인 방이에요',900);return;}if(full){toast('방이 꽉 찼어요',900);return;}if(kick){toast('강퇴된 방이라 들어갈 수 없어요',1100);return;}pvJoin(k);};
     L.appendChild(b);}
 }
 function pvLobbyBusy(on){for(const id of['pvMake','pvQuick','pvMkOk'])$(id).disabled=on||(id==='pvQuick'&&!ONLINE);}
@@ -1505,6 +1517,7 @@ async function pvJoin(code){
     if(!r||pvStale(r))throw new Error('없어진 방이에요.');
     if(r.h.id===ME.id){pvLobbyStop();pvEnter(code,'h');return;}
     if(r.u)throw new Error(pvPlaying(r)?'게임 중인 방이에요.':'방이 꽉 찼어요.');
+    if(r.kb&&r.kb[ME.id])throw new Error('강퇴된 방이라 들어갈 수 없어요.');
     await dbWrite('PUT','/vo/rooms/'+code+'/u',{id:ME.id,name:ME.rec.name,uid:ME.uid});
     await dbWrite('PUT','/vo/rooms/'+code+'/hb/u',SV).catch(()=>{});
     pvLobbyStop();pvEnter(code,'u');
@@ -1512,7 +1525,7 @@ async function pvJoin(code){
   finally{pvLobbyBusy(false);}
 }
 function pvQuick(){
-  const now=Date.now(),k=Object.keys(pvRooms||{}).filter(k=>/^\d{2}$/.test(k)).sort().find(k=>{const r=pvRooms[k];return !pvStale(r,now)&&!r.u&&r.h.id!==ME.id;});
+  const now=Date.now(),k=Object.keys(pvRooms||{}).filter(k=>/^\d{2}$/.test(k)).sort().find(k=>{const r=pvRooms[k];return !pvStale(r,now)&&!r.u&&r.h.id!==ME.id&&!(r.kb&&r.kb[ME.id]);});
   if(!k){$('pvErr').textContent='지금 들어갈 수 있는 방이 없어요. 방을 만들어 보세요!';return;}pvJoin(k);
 }
 function pvStartLocal(g,ti){   // 미리보기: 한 기기에서 둘이 번갈아
@@ -1540,6 +1553,10 @@ function pvRoomDraw(){
     if(x===undefined){rc.textContent='전적 불러오는 중…';pvLoadRec(who.id);}else{const y=(x&&x[R.g])||{};rc.innerHTML=`${R.g==='m'?'오목':'오델로'} <b>${y.w||0}승 ${y.l||0}패${y.d?` ${y.d}무`:''}</b>`;}};
   slot($('pvSlotH'),R.h,{t:'방장',c:'own'},BLACK);
   slot($('pvSlotU'),R.u,ready?{t:'READY',c:'rdy'}:{t:'준비 중',c:'wait'},WHITE);
+  if(!PV.local&&me==='h'&&R.u){const U=$('pvSlotU'),x=document.createElement('button');x.className='kickx';x.title='강퇴';x.innerHTML='<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    x.onclick=()=>{const c=document.createElement('div');c.className='kickc';c.innerHTML=`<b></b><div><button class="cab cab-o sm">강퇴</button><button class="cab cab-b sm">취소</button></div>`;
+      c.querySelector('b').textContent=R.u.name+' 친구를 내보낼까요?';const [ok,no]=c.querySelectorAll('button');no.onclick=()=>c.remove();ok.onclick=()=>pvKick();U.appendChild(c);};
+    U.appendChild(x);}
   const B=$('pvGo'),I=$('pvRInfo');
   if(PV.local){B.textContent='시작';B.className='cab cab-o big';B.disabled=false;I.textContent='시작을 누르면 한 기기에서 둘이 번갈아 둬요.';}
   else if(me==='h'){B.textContent='시작';B.className='cab cab-o big';B.disabled=!(R.u&&ready);
@@ -1551,6 +1568,10 @@ function pvRoomDraw(){
 function pvLoadRec(id,force){   // 대기실에 보여 줄 두 사람의 전적
   if(!PV||PV.local)return;PV.recs=PV.recs||{};PV.recLoading=PV.recLoading||{};if(PV.recLoading[id]||(!force&&PV.recs[id]!==undefined))return;PV.recLoading[id]=1;
   dbGet('/vo/pvp/'+id).then(r=>{if(!PV)return;PV.recs[id]=r||null;}).catch(()=>{if(PV)PV.recs[id]=null;}).finally(()=>{if(!PV)return;delete PV.recLoading[id];if($('pvRoom').style.display==='flex')pvRoomDraw();});
+}
+function pvKick(){   // 방장: 친구 내보내기. 이 방에는 다시 못 들어와요 (방을 새로 만들면 다시 들어올 수 있어요)
+  if(!PV||PV.local||PV.role!=='h'||!PV.room||!PV.room.u||pvPlaying(PV.room))return;const id=PV.room.u.id,nm=PV.room.u.name;
+  pvWrite('PATCH','',{u:null,rdy:null,['kb/'+id]:true}).then(()=>toast(nm+' 친구를 내보냈어요',1100)).catch(()=>{$('pvRInfo').textContent='내보내지 못했어요. 다시 해 주세요.';pvRoomDraw();});
 }
 function pvSwitchGame(g){   // 방장만: 대기실에서 게임 종류 바꾸기 (친구 준비는 풀려요)
   if(!PV||!PV.room||pvPlaying(PV.room)||PV.room.g===g)return;if(!PV.local&&PV.role!=='h')return;
@@ -1595,7 +1616,7 @@ function pvOnRoom(){
     PV.gNote=me==='u'?(PV.wasReady?`방장이 게임을 ${nm} 바꿨어요. 준비가 풀렸으니 다시 준비해 주세요!`:`방장이 게임을 ${nm} 바꿨어요.`):(PV.wasReady?`게임을 ${nm} 바꿔서 친구 준비가 풀렸어요.`:'');
     PV.gNoteT=Date.now()+6000;if(PV.gNote){toast(me==='u'?`게임이 ${nm} 바뀌었어요`:`${nm} 바꿨어요`,1200);setTimeout(()=>{if(PV&&$('pvRoom').style.display==='flex')pvRoomDraw();},6100);}}
   PV.lastG=R.g;PV.wasReady=!!(R.u&&R.rdy&&R.rdy.u===(gm?gm.no:0));
-  if(!PV.local&&me==='u'&&(!R.u||R.u.uid!==ME.uid)){pvClose('방에서 나왔어요.');return;}
+  if(!PV.local&&me==='u'&&(!R.u||R.u.uid!==ME.uid)){pvClose(R.kb&&R.kb[ME.id]?'방장이 나를 강퇴했어요. 그 방에는 다시 들어갈 수 없어요.':'방에서 나왔어요.');return;}
   if(!PV.local&&!pvPlaying(R)&&PV.offOk){   // 대기실에서 상대가 사라졌으면 정리
     const hb=R.hb||{},uid=R.u&&R.u.uid;if(uid!==PV.uId){PV.uId=uid;PV.uSeenAt=Date.now();}   // 방금 들어온 친구는 신호가 아직 없을 수 있어요
     if(me==='h'&&R.u&&Date.now()-PV.uSeenAt>PV_AWAY&&now-(hb.u||0)>PV_AWAY){pvWrite('PATCH','',{u:null,rdy:null}).catch(()=>{});}
@@ -1653,6 +1674,7 @@ function pvAnimate(L,gm){
   if(om){pvRender(L.idx);pvAfterMove(gm);return;}
   const i=L.idx,x=i%N,y=(i-x)/N,dist=a=>Math.max(Math.abs(a%N-x),Math.abs(Math.floor(a/N)-y)),order=L.r.flipped.slice().sort((a,b)=>dist(a)-dist(b)),maxD=dist(order[order.length-1]);
   busy=true;pvSetControl();render({placed:i,flipped:L.r.flipped,order});
+  {const mc=L.prev.turn;$('pW').className='p'+(mc===WHITE?' on':'');$('pB').className='p r'+(mc===BLACK?' on':'');}   // 돌이 다 뒤집힌 뒤에 차례 표시를 넘겨요
   if(L.r.flipped.length>=5){const n=L.r.flipped.length,e=$('combo'),cure=L.prev.turn===WHITE;
     e.className='combo'+(mine?'':' bad');e.innerHTML=`<b>${n}</b>칸 ${cure?'치료':'감염'}${mine?'! 대박!':'…!'}`;void e.offsetWidth;e.classList.add('go');}
   if(L.auto)toast('시간 초과! 자동으로 둬요',800);
