@@ -82,7 +82,13 @@ button,input{font-family:var(--f)}
 .bars{display:flex;align-items:flex-end;gap:2px;height:34px;margin-top:4px;background:#f6f7fc;border-radius:6px;padding:2px 4px}
 .bars i{flex:1;max-width:10px;background:#7d8ae0;border-radius:2px 2px 0 0;min-height:2px}
 .vr{margin-top:5px;font-weight:700}.okc{color:#1f9a48}.bad{color:#e23a2a}
+.pwt .pwrow{display:flex;gap:6px;margin:8px 0 4px}.pwt .pwrow input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:2px solid #9aa6d8}
+.pwt .pwn{font-size:12px;opacity:.8;line-height:1.5;margin-bottom:4px}
+.pwt .pwi{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(128,140,200,.4);font-size:14px}
+.pwt .pwi .who{flex:1;min-width:0}.pwt .pwi small{display:block;font-size:12px;opacity:.75}
 </style>
+.admmore{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;opacity:.95}
+
 </head>
 <body>
 <div class="wrap">
@@ -115,6 +121,12 @@ button,input{font-family:var(--f)}
         <b>비번 초기화</b>: 학생이 같은 학번·이름으로 새 비밀번호를 정해 다시 들어올 수 있어요. 점수와 티어는 그대로예요.<br>
         <b>저장</b>: 이름·점수·승·패를 직접 고쳐요. 배치고사 중인 계정은 저장하면 배치 완료로 바뀌어 티어가 보여요. <b>삭제</b>: 계정 기록을 지워요(되돌릴 수 없어요).
       </div>
+      <details class="roster pwt" id="pwBox">
+        <summary>학생 계정 찾기 · 비번 초기화</summary>
+        <div class="pwrow"><input id="pwQ" placeholder="학번 또는 이름 (예: 30101, 홍길동)"><button class="b" id="pwFind">찾기</button></div>
+        <div class="pwn">랭킹 기록이 없는 학생도 찾을 수 있어요. 오델로·DNA 계단·박테리아 러시가 같은 계정이라 한 번 초기화하면 세 게임 모두 새 비밀번호로 들어와요.</div>
+        <div id="pwRes"></div>
+      </details>
       <button class="b" id="pvlogBtn" style="margin-top:8px">친구 대전 기록 보기</button>
       <button class="b gray" id="logoutBtn" style="margin-top:8px">관리자 모드 끄기</button>
       <div class="err" id="admErr"></div>
@@ -254,9 +266,9 @@ function render(){
   if(sel.options.length-1!==classes.length){sel.innerHTML='<option value="">반별 보기</option>'+classes.map(c=>`<option value="${c}">${clsName(c+'00')}</option>`).join('');}
   if(cls&&!classes.includes(cls))cls='';sel.value=cls;$('tAll').classList.toggle('on',!cls);sel.classList.toggle('on',!!cls);
   const L=$('list');L.textContent='';
-  let view=placed.filter(r=>!cls||r.id.startsWith(cls));if(!cls&&!admin)view=view.slice(0,30);   // 전교 랭킹은 30명까지, 반별은 전원
+  let view=placed.filter(r=>!cls||r.id.startsWith(cls));if(!cls&&!admin)view=view.slice(0,30);view=admCut(view);   // 전교 랭킹은 30명까지, 반별은 전원
   // 배치고사 진행 중 명단: 전교 보기에서는 숨기고 반별 보기에서만 보여요 (관리자는 전교에서도 보여요)
-  const waiting=(!cls&&!admin)?[]:all.filter(r=>r.placeN<3&&(!cls||r.id.startsWith(cls)));
+  const waiting=(!cls&&!admin)?[]:(admin&&ADM_MORE?[]:all.filter(r=>r.placeN<3&&(!cls||r.id.startsWith(cls))));   // 관리자: 배치고사 명단은 랭킹을 끝까지 펼쳤을 때 보여요
   if(!view.length&&!waiting.length){L.appendChild(el('div','empty',DB?'아직 기록이 없어요. 첫 번째 챌린저가 되어 보세요!':'config.js에 Firebase 주소가 없어요.'));return;}
   let lastSec='';
   view.forEach((r,i)=>{
@@ -278,6 +290,7 @@ function render(){
     if(admin)waiting.forEach(r=>{const row=el('div','row');row.appendChild(el('div','rk','-'));row.appendChild(el('div'));const m=el('div');m.appendChild(el('div','nm',r.id+r.name));m.appendChild(el('div','sub',`배치 ${r.placeN}/3 · ${r.placeW}승`+(r.uid===''?' · 초기화됨':'')));row.appendChild(m);row.appendChild(el('div'));row.appendChild(tools(r));L.appendChild(row);});
     else{const w=el('div','wait');waiting.forEach(r=>w.appendChild(el('span','',r.id+r.name)));L.appendChild(w);}
   }
+  admMoreBtn(L);
 }
 function tools(r){
   const t=el('div','tools');
@@ -490,7 +503,7 @@ $('loginBtn').onclick=async()=>{
   $('loginErr').textContent='';if(!C.apiKey){$('loginErr').textContent='config.js에 apiKey가 없어요.';return;}
   try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(C.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
     const j=await r.json();if(!r.ok||!j.idToken){$('loginErr').textContent='로그인에 실패했어요. 이메일과 비밀번호를 확인해 주세요.';return;}
-    token=j.idToken;admin=true;$('pw').value='';$('login').style.display='none';$('adminBar').style.display='block';$('admBtn').style.display='none';document.body.classList.add('admin');render();}
+    token=j.idToken;admin=true;ADM_LIM=30;$('pw').value='';$('login').style.display='none';$('adminBar').style.display='block';$('admBtn').style.display='none';document.body.classList.add('admin');render();}
   catch(e){$('loginErr').textContent='인터넷 연결을 확인해 주세요.';}
 };
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
@@ -580,6 +593,39 @@ $('pvlogBtn').onclick=openPvlog;
     delete b.dataset.arm;b.textContent='이 학번 삭제';
     try{await req('DELETE','/roster/'+id);msg(`${id} 을(를) 명단에서 지웠어요. 이제 이 학번으로는 시작·가입할 수 없어요.`);}catch(e){msg(e.message);}};
 })();
+
+/* ---- 관리자 화면 가볍게: 처음엔 학생 화면처럼 위쪽만, [더보기]를 누를 때마다 50개씩 더 ---- */
+let ADM_LIM=30,ADM_MORE=0;
+function admCut(view){if(!admin||view.length<=ADM_LIM){ADM_MORE=0;return view;}ADM_MORE=view.length;return view.slice(0,ADM_LIM);}
+function admMoreBtn(L){if(!admin||!ADM_MORE)return;const w=document.createElement('div');w.className='admmore';
+  const b=document.createElement('button');b.className='b';b.textContent=`더보기 (+50)`;b.onclick=()=>{ADM_LIM+=50;render(true);};
+  const a=document.createElement('button');a.className='b gray';a.textContent=`전체 보기`;a.onclick=()=>{ADM_LIM=1e9;render(true);};
+  const s=document.createElement('span');s.textContent=`${ADM_MORE}개 중 ${Math.min(ADM_LIM,ADM_MORE)}개 보는 중`;w.append(s,b,a);L.appendChild(w);}
+
+/* ---- 학생 계정 찾기 · 비번 초기화 (랭킹 기록이 없어도 학번·이름으로 바로) ---- */
+let PWP=null;
+async function pwFind(){
+  const q=$('pwQ').value.trim(),R=$('pwRes');if(!q){R.textContent='학번이나 이름을 적어 주세요.';return;}
+  R.textContent='찾는 중…';
+  try{if(!PWP){const r=await fetch(DB+'/vo/players.json');if(!r.ok)throw new Error(r.status);PWP=await r.json()||{};}}catch(e){R.textContent='계정 목록을 불러오지 못했어요. ('+e.message+')';return;}
+  const hits=Object.keys(PWP).filter(id=>/^\d{5}$/.test(id)&&PWP[id]&&(id.startsWith(q)||String(PWP[id].name||'').includes(q))).sort().slice(0,30);
+  R.textContent='';
+  if(!hits.length){R.textContent=/^\d{5}$/.test(q)?'이 학번으로 가입한 계정이 없어요. 아직 한 번도 로그인하지 않은 학생은 초기화할 필요가 없어요.':'찾는 학생이 없어요.';return;}
+  for(const id of hits){const v=PWP[id],row=document.createElement('div');row.className='pwi';
+    const who=document.createElement('div');who.className='who';who.textContent=id+' '+(v.name||'');
+    const st=document.createElement('small');st.textContent=v.uid?'비밀번호 설정됨':'초기화됨 · 다음 로그인 때 새 비밀번호를 정해요';who.appendChild(st);
+    const b=document.createElement('button');b.className='b yel';b.textContent='비번 초기화';if(!v.uid){b.disabled=true;b.textContent='초기화됨';}
+    b.onclick=async()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 초기화?';setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent='비번 초기화';}},3000);return;}
+      delete b.dataset.arm;b.disabled=true;b.textContent='초기화 중…';
+      try{const cur=await (await fetch(DB+'/vo/players/'+id+'.json')).json()||v;
+        const r=await fetch(DB+'/vo/players/'+id+'.json?auth='+encodeURIComponent(token),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:'',gen:(cur.gen||0)+1,cur:null})});
+        if(!r.ok)throw new Error(r.status===401||r.status===403?'권한 없음 — 관리자 로그인을 다시 해 주세요':r.status);
+        PWP[id]=Object.assign({},cur,{uid:''});b.textContent='초기화 완료!';st.textContent='초기화됨 · 다음 로그인 때 새 비밀번호를 정해요';}
+      catch(e){b.disabled=false;b.textContent='다시 시도';st.textContent='실패: '+e.message;}};
+    row.append(who,b);R.appendChild(row);}
+}
+$('pwFind').onclick=pwFind;$('pwQ').addEventListener('keydown',e=>{if(e.key==='Enter')pwFind();});
+$('pwBox').addEventListener('toggle',()=>{if($('pwBox').open)PWP=null;});   // 열 때마다 새로 불러와요
 </script>
 </body>
 </html>
