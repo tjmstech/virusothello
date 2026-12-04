@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script>/* 태블릿: 화면이 작게 보이지 않도록 기본 확대 (휴대폰은 그대로) */
+(function(){function fit(){var a=screen.width,b=screen.height,sm=Math.min(a,b),lg=Math.max(a,b);if(sm<600)return;
+  var land=window.matchMedia?matchMedia('(orientation: landscape)').matches:(window.innerWidth>window.innerHeight);
+  var w=land?lg:sm,h=land?sm:lg,W=Math.round(Math.max(480,770*w/h)),m=document.querySelector('meta[name=viewport]'),c='width='+W+',user-scalable=no';
+  if(m&&m.getAttribute('content')!==c)m.setAttribute('content',c);}
+ fit();addEventListener('orientationchange',function(){setTimeout(fit,250);});addEventListener('resize',fit);})();</script>
 <title>바이러스 오델로</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
