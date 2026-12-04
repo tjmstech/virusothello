@@ -1630,7 +1630,7 @@ function pvOnRoom(){
   if(!pvPlaying(R)&&!PV.showOver){if($('pvRoom').style.display!=='flex')pvShowRoom();else pvRoomDraw();}
 }
 function pvNewGame(gm){
-  PV.sel=-1;PV.gs={no:gm.no,n:0,st:pvNewState(PV.room.g,gm.sd),done:false,started:false};PV.sentN=-1;PV.turnAt=performance.now();PV.awayShown=false;PV.gameAt=Date.now();
+  PV.sel=-1;PV.gs={no:gm.no,n:0,mv:'',st:pvNewState(PV.room.g,gm.sd),done:false,started:false};PV.pend=null;PV.sentN=-1;PV.turnAt=performance.now();PV.awayShown=false;PV.gameAt=Date.now();
   const om=PV.room.g==='m';document.body.classList.toggle('om',om);
   if(om)pvBuildGoban();else{[...$('board').children].forEach(e=>{e._k=undefined;});}
   S=PV.gs.st;busy=false;timing=false;
@@ -1655,15 +1655,24 @@ function pvNames(){
   $('nameB').textContent=`${pvName(bR)}${me===bR?' (나)':''}`;$('nameW').textContent=`${pvName(wR)}${me===wR?' (나)':''}`;}
 function pvCatchUp(gm){
   const gs=PV.gs;let last=null;
+  {const k=Math.min(gm.n,gs.n);if(gm.mv.substr(0,k*2)!==gs.mv.substr(0,k*2)){pvResync(gm);return;}}   // 내 화면에 먼저 둔 수가 서버와 다르면 서버 기록으로 맞춰요
+  if(gm.n<gs.n&&PV.pend&&Date.now()-PV.pend.at>10000){pvResync(gm);return;}   // 보낸 수가 오래 안 들어가면 서버 기록으로 맞춰요
   while(gs.n<gm.n){
     const v=pvDec(gm.mv.substr(gs.n*2,2)),idx=v&1023,auto=!!(v&AUTO),mover=pvTurnRole();
     const r=pvApply(gs.st,idx);
     let bad=!r;
     if(!bad&&auto&&mover!==PV.role&&!PV.local){const want=pvAutoMove(gs.st,gm,gs.n);if(want!==idx)bad=true;}   // 자동으로 둔 수는 정해진 규칙대로 골랐는지 확인
     if(bad){if(!PV.local&&mover!==PV.role&&!gm.r)pvWrite('PUT','/gm',Object.assign({},gm,{r:PV.role,y:'bad'})).catch(()=>{});return;}
-    last={idx,r,auto,mover,prev:gs.st};gs.st=r.st;gs.n++;gs.started=true;
+    last={idx,r,auto,mover,prev:gs.st};gs.st=r.st;gs.mv+=gm.mv.substr(gs.n*2,2);gs.n++;gs.started=true;
   }
   if(last){S=gs.st;PV.turnAt=performance.now();PV.sentN=-1;PV.awayShown=false;PV.sel=-1;pvAnimate(last,gm);if(!gs.st.over)setTimeout(()=>pvTurnFx(),PV.room.g==='m'?250:900);}
+  else if(gs.st.over&&!busy)pvAfterMove(gm);   // 마지막 수가 서버에 들어간 걸 확인한 뒤에 결과를 남겨요
+  if(PV.pend&&PV.room.gm&&PV.room.gm.n>=PV.pend.n)PV.pend=null;
+}
+function pvResync(gm){   // 서버 기록을 처음부터 다시 둬서 화면을 맞춰요
+  const gs=PV.gs;busy=false;PV.pend=null;gs.st=pvNewState(PV.room.g,gm.sd);gs.n=0;gs.mv='';PV.sel=-1;
+  if(PV.room.g==='m'){[...$('goban').querySelectorAll('.g')].forEach(e=>{e._k=undefined;});}else{[...$('board').children].forEach(e=>{e._k=undefined;});}
+  pvCatchUp(gm);S=gs.st;pvRender();
 }
 function pvAnimate(L,gm){
   const om=PV.room.g==='m',mine=PV.local||L.mover===PV.role;
@@ -1678,7 +1687,7 @@ function pvAnimate(L,gm){
   const no=PV.gs.no;setTimeout(()=>{if(!PV||!PV.gs||PV.gs.no!==no)return;busy=false;pvRender();pvAfterMove(gm);},FLIP_START+(maxD-1)*STAGGER+FLIP_MS+90);
 }
 function pvAfterMove(gm){   // 판이 끝났으면 결과를 서버에 남겨요 (누가 먼저 쓰든 한 번만 기록돼요)
-  const gs=PV.gs;if(!gs.st.over||PV.room.gm.r)return;
+  const gs=PV.gs;if(!gs.st.over||PV.room.gm.r||PV.room.gm.n!==gs.n)return;
   const r=pvResultOf(gs.st);pvWrite('PUT','/gm',Object.assign({},PV.room.gm,{r,y:'end'})).catch(()=>{});
 }
 function pvSetControl(){const tr=pvTurnRole();control={[BLACK]:'remote',[WHITE]:'remote'};if(PV.gs&&!PV.gs.done&&!PV.room.gm.r&&(PV.local||tr===PV.role))control[pvColorOf(tr)]='human';}
@@ -1732,8 +1741,13 @@ function pvPlace(){
 }
 function pvSend(idx,auto){
   const gm=PV.room.gm,gs=PV.gs;if(PV.sentN===gs.n)return;PV.sentN=gs.n;
-  const v=(idx===PASS?PASS:idx)|(auto?AUTO:0);
-  pvWrite('PUT','/gm',{no:gm.no,b:gm.b,sd:gm.sd,mv:gm.mv+pvEnc(v),n:gm.n+1,lt:SV}).catch(()=>{const n=gs.n;setTimeout(()=>{if(PV&&PV.gs===gs&&PV.sentN===n)PV.sentN=-1;},1500);});
+  const v=(idx===PASS?PASS:idx)|(auto?AUTO:0),mv=gs.mv+pvEnc(v),n=gs.n+1;
+  if(PV.local){pvWrite('PUT','/gm',{no:gm.no,b:gm.b,sd:gm.sd,mv,n,lt:SV});return;}
+  PV.pend={n,at:Date.now()};
+  pvWrite('PUT','/gm',{no:gm.no,b:gm.b,sd:gm.sd,mv,n,lt:SV}).catch(()=>{   // 서버가 안 받아 주면 서버 기록으로 되돌려요
+    if(!PV||PV.gs!==gs||gs.done)return;PV.pend=null;const R=PV.room.gm;
+    if(R&&R.n<n&&!R.r){pvResync(R);toast('수가 전달되지 않았어요. 다시 둬 주세요.',1600);}});
+  pvCatchUp(Object.assign({},gm,{mv,n}));   // 서버 응답을 기다리지 않고 내 화면에 먼저 놓아요
 }
 /* 0.25초마다: 제한 시간 · 자동으로 두기 · 상대 연결 확인 */
 function pvTick(){
